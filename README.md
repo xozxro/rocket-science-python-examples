@@ -14,7 +14,7 @@ From the repository root, run any script by filename.
 python3 projectile_drag.py
 ```
 
-Run all 14 checks from the repository root. GitHub Actions tests Python 3.10 and 3.13.
+Run all 15 checks from the repository root. GitHub Actions tests Python 3.10 and 3.13.
 
 ```sh
 python3 -m unittest discover -s tests -v
@@ -34,6 +34,9 @@ python3 -m unittest discover -s tests -v
 The ball travels **68.4 m less** with drag. The example uses a mass of 0.145 kg, diameter of 0.074 m, drag coefficient of 0.35 and air density of 1.225 kg/m³.
 
 The tests check the vacuum formulas and an exact vertical flight with quadratic drag.
+
+- Assumes flat ground and no spin.
+- Assumes a constant drag coefficient and air density.
 
 ## How small should a time step be?
 
@@ -67,6 +70,9 @@ Yes. Dynamic pressure is half the air density times airspeed squared. In [Peak d
 
 The tests compare these results with the [1976 atmosphere table](https://www.pdas.com/atmosTable2SI.html) and check [pressures at layer boundaries](https://en.wikipedia.org/wiki/Barometric_formula).
 
+- The atmosphere model covers 0–20 km only.
+- It raises `ValueError` outside that range.
+
 ## How much speed does each burn add?
 
 [Changing an orbit](https://sidechair.io/courses/flight-forces/transfer/?ref=gh-rocket-examples) shows where to fire one burn to raise the far side of an orbit. The script adds a second burn there to make it circular.
@@ -78,7 +84,9 @@ The tests compare these results with the [1976 atmosphere table](https://www.pda
 | Lesson | 7000 → 13000 | 1.058 | 0.904 | 1.962 | 1.38 |
 | Low Earth to geostationary | 6678 → 42164 | 2.426 | 1.467 | 3.893 | 5.28 |
 
-The [published Hohmann example](https://en.wikipedia.org/wiki/Hohmann_transfer_orbit) cuts each orbital speed to two decimal places before subtracting, giving 3.88 km/s. The tests also check conservation of energy and angular momentum during the coast, plus Kepler's third law.
+The [published Hohmann example](https://en.wikipedia.org/wiki/Hohmann_transfer_orbit) rounds each orbital speed to two decimal places before subtracting, giving 3.88 km/s. The tests also check conservation of energy and angular momentum during the coast, plus Kepler's third law.
+
+- Assumes instantaneous burns.
 
 ## What does dropping a booster gain?
 

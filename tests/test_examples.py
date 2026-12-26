@@ -78,6 +78,15 @@ class StandardAtmosphere(unittest.TestCase):
         self.assertAlmostEqual(standard_atmosphere.layer(11000)[1], 22632.1, delta=0.5)
         self.assertAlmostEqual(standard_atmosphere.layer(20000)[1], 5474.89, delta=0.1)
 
+    def test_rejects_altitudes_outside_0_to_20_km(self):
+        for function in (standard_atmosphere.atmosphere, standard_atmosphere.layer):
+            for altitude in (-1, 20001, 47000):
+                with self.subTest(function=function.__name__, altitude=altitude):
+                    with self.assertRaises(ValueError):
+                        function(altitude)
+            function(0)
+            function(20000)
+
     def test_dynamic_pressure_matches_lesson(self):
         for density, airspeed, q in [(1.0, 100, 5000), (0.5, 200, 10000), (0.1, 300, 4500)]:
             self.assertAlmostEqual(standard_atmosphere.dynamic_pressure(density, airspeed), q)
@@ -85,7 +94,7 @@ class StandardAtmosphere(unittest.TestCase):
 
 class HohmannTransfer(unittest.TestCase):
     def test_leo_to_geo_matches_published_values(self):
-        # https://en.wikipedia.org/wiki/Hohmann_transfer_orbit (speeds there are cut to 0.01 km/s)
+        # https://en.wikipedia.org/wiki/Hohmann_transfer_orbit (speeds there are rounded to 0.01 km/s)
         dv1, dv2 = hohmann_transfer.hohmann(6678, 42164)
         self.assertAlmostEqual(dv1, 2.42, delta=0.01)
         self.assertAlmostEqual(dv2, 1.46, delta=0.01)

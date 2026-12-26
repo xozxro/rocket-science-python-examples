@@ -8,10 +8,17 @@ EARTH_RADIUS = 6356766.0  # m, used to convert altitude
 SEA_T, SEA_P = 288.15, 101325.0
 LAPSE = -0.0065  # K/m up to 11 km
 TROPOPAUSE = 11000.0  # m, geopotential
+CEILING = 20000.0  # m, top of the isothermal layer modelled here
+
+
+def check_altitude(metres):
+    if not 0 <= metres <= CEILING:
+        raise ValueError(f"altitude {metres} m is outside the modelled 0 to {CEILING:.0f} m")
 
 
 def layer(h):
     """(temperature K, pressure Pa, density kg/m^3) at geopotential altitude h, 0 to 20000 m."""
+    check_altitude(h)
     t = SEA_T + LAPSE * min(h, TROPOPAUSE)
     p = SEA_P * (t / SEA_T) ** (-G0 * MOLAR_MASS / (GAS_CONSTANT * LAPSE))
     if h > TROPOPAUSE:  # constant temperature, so pressure falls exponentially
@@ -21,6 +28,7 @@ def layer(h):
 
 def atmosphere(z):
     """The same three values at geometric altitude z (metres above sea level)."""
+    check_altitude(z)
     return layer(EARTH_RADIUS * z / (EARTH_RADIUS + z))
 
 
